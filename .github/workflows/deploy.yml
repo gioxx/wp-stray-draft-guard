@@ -1,0 +1,78 @@
+name: Deploy to WordPress.org Repository
+
+on:
+  workflow_run:
+    workflows: ['Release']
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to deploy (e.g. v1.1.1)'
+        required: true
+
+permissions:
+  contents: read
+
+# Both deploy.yml and assets.yml commit to the same SVN repository: serialize them.
+concurrency:
+  group: wporg-svn
+  cancel-in-progress: false
+
+jobs:
+  deploy_to_wp_repository:
+    name: Deploy to WP.org
+    runs-on: ubuntu-latest
+    # release.yml uses the default GITHUB_TOKEN to create its tag/release, and
+    # token-authored events don't cascade to other workflows, so this can't
+    # listen on `release: released` directly - it reacts to the Release run instead.
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.event.workflow_run.head_sha }}
+
+      # Until WordPress.org has approved the plugin there is no SVN repository
+      # to deploy to: skip quietly instead of failing every release.
+      - name: Check that the plugin exists on WordPress.org
+        id: svn
+        run: |
+          if curl -sfI -o /dev/null "https://plugins.svn.wordpress.org/stray-draft-guard/"; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::stray-draft-guard is not on WordPress.org SVN yet: skipping deploy."
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Read plugin version
+        if: steps.svn.outputs.exists == 'true'
+        id: version
+        run: |
+          VERSION=$(grep -m1 -E '^[[:space:]*]*Version:' stray-draft-guard.php | sed -E 's/.*Version:[[:space:]]*//' | tr -d '[:space:]')
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Build clean plugin directory
+        if: steps.svn.outputs.exists == 'true'
+        run: |
+          SLUG=stray-draft-guard
+          STAGING="/tmp/$SLUG"
+          rm -rf "$STAGING"
+          mkdir -p "$STAGING"
+          git -c core.quotepath=off ls-files \
+            | grep -v '^\.github/' \
+            | grep -v '^\.gitignore$' \
+            | grep -v '^\.distignore$' \
+            | grep -v '^\.wordpress-org/' \
+            | grep -v '^README\.it\.md$' \
+            | rsync -a --files-from=- . "$STAGING/"
+          echo "STAGING=$STAGING" >> "$GITHUB_ENV"
+
+      - name: WordPress Plugin Deploy
+        if: steps.svn.outputs.exists == 'true'
+        uses: 10up/action-wordpress-plugin-deploy@2.3.0
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: stray-draft-guard
+          VERSION: ${{ steps.version.outputs.version }}
+          BUILD_DIR: ${{ env.STAGING }}
