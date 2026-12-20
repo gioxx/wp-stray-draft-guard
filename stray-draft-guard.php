@@ -134,7 +134,10 @@ function stray_draft_guard_find_conflicts() {
 	$public_in = implode( ',', array_fill( 0, count( $public_statuses ), '%s' ) );
 	$skip_in   = implode( ',', array_fill( 0, count( $skip_statuses ), '%s' ) );
 
-	// phpcs:disable WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.DirectDatabaseQuery
+	// $type_in, $skip_in and $public_in are lists of %s placeholders built above, never
+	// data: every value goes through $wpdb->prepare(). Site Health runs this once per
+	// check, so no cache is needed.
+	// phpcs:disable WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
 	$sql = $wpdb->prepare(
 		"SELECT d.ID AS id, d.post_status AS status, d.post_type AS type, d.post_name AS slug, p.ID AS published_id
 		FROM {$wpdb->posts} d
