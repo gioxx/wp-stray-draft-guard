@@ -53,6 +53,10 @@ Yes, but pages cached before you activated the plugin may still show the unpubli
 
 Return false from the `stray_draft_guard_enabled` filter, which receives the default (true) and the WP_Query.
 
+== Screenshots ==
+
+1. Tools > Site Health: the check lists an unpublished Rewrite & Republish copy that shares its slug with the published post.
+
 == Changelog ==
 
 = 1.0.1 =
