@@ -4,7 +4,7 @@ Tags: drafts, slug, privacy, rewrite and republish, site health
 Requires at least: 5.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -54,6 +54,9 @@ Yes, but pages cached before you activated the plugin may still show the unpubli
 Return false from the `stray_draft_guard_enabled` filter, which receives the default (true) and the WP_Query.
 
 == Changelog ==
+
+= 1.0.1 =
+* "View on GitHub" and "More plugins by Gioxx" links on the Plugins screen.
 
 = 1.0.0 =
 * First release: unpublished posts that share a slug with a published post are dropped from single views, and a Site Health check lists them.

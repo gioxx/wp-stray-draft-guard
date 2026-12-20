@@ -27,6 +27,12 @@ add_filter( 'stray_draft_guard_enabled', function ( $enabled, $query ) {
 }, 10, 2 );
 ```
 
+## Installation
+
+From the [releases](https://github.com/gioxx/wp-stray-draft-guard/releases) page download `stray-draft-guard-<version>.zip` and upload it from **Plugins > Add New > Upload Plugin**. The fix works as soon as the plugin is active; Tools > Site Health shows whether any post is affected.
+
+Updates from GitHub work with [Git Updater](https://git-updater.com/).
+
 ## Requirements
 
 WordPress 5.2 or later, PHP 7.4 or later.
@@ -34,3 +40,5 @@ WordPress 5.2 or later, PHP 7.4 or later.
 ## License
 
 GPL-2.0-or-later. See [LICENSE](LICENSE).
+
+More plugins: [wordpress.gxware.org](https://wordpress.gxware.org/)

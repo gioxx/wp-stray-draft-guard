@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Stray Draft Guard
  * Description: Stops unpublished posts that share a slug with a published one (for example a Rewrite & Republish copy) from being shown under it, or from turning it into a 404. Adds a Site Health check that lists them.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Requires at least: 5.2
  * Requires PHP: 7.4
  * Author: Gioxx
@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'STRAY_DRAFT_GUARD_VERSION', '1.0.0' );
+define( 'STRAY_DRAFT_GUARD_VERSION', '1.0.1' );
 
 /*
  * -------------------------------------------------------------------------
@@ -213,3 +213,30 @@ function stray_draft_guard_register_test( $tests ) {
 	return $tests;
 }
 add_filter( 'site_status_tests', 'stray_draft_guard_register_test' );
+
+/*
+ * -------------------------------------------------------------------------
+ * Plugins screen
+ * -------------------------------------------------------------------------
+ */
+
+/**
+ * Links under the plugin description: the GitHub repository (unless the row
+ * already links to it) and the author's plugin gallery.
+ *
+ * @param string[] $links Row meta links.
+ * @param string   $file  Plugin basename of the row.
+ * @return string[]
+ */
+function stray_draft_guard_plugin_row_meta( $links, $file ) {
+	if ( plugin_basename( __FILE__ ) !== $file ) {
+		return $links;
+	}
+	if ( false === strpos( implode( ' ', (array) $links ), 'https://github.com/gioxx/wp-stray-draft-guard' ) ) {
+		$links[] = '<a href="https://github.com/gioxx/wp-stray-draft-guard" target="_blank" rel="noopener noreferrer">' . esc_html__( 'View on GitHub', 'stray-draft-guard' ) . '</a>';
+	}
+	$links[] = '<a href="https://wordpress.gxware.org/" target="_blank" rel="noopener noreferrer">' . esc_html__( 'More plugins by Gioxx', 'stray-draft-guard' ) . '</a>';
+
+	return $links;
+}
+add_filter( 'plugin_row_meta', 'stray_draft_guard_plugin_row_meta', 10, 2 );

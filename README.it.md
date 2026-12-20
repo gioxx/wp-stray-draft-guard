@@ -21,6 +21,12 @@ Una causa tipica è una copia Rewrite & Republish di Yoast Duplicate Post che ha
 
 Il filtro `stray_draft_guard_enabled` decide se una query va ripulita (vedi l'esempio nel [README in inglese](README.md#developers)).
 
+## Installazione
+
+Dalla pagina [releases](https://github.com/gioxx/wp-stray-draft-guard/releases) scarica `stray-draft-guard-<versione>.zip` e caricalo da **Plugin > Aggiungi nuovo > Carica plugin**. La correzione funziona appena il plugin è attivo; Strumenti > Salute del sito mostra se qualche contenuto è coinvolto.
+
+Gli aggiornamenti da GitHub funzionano con [Git Updater](https://git-updater.com/).
+
 ## Requisiti
 
 WordPress 5.2 o successivo, PHP 7.4 o successivo.
@@ -28,3 +34,5 @@ WordPress 5.2 o successivo, PHP 7.4 o successivo.
 ## Licenza
 
 GPL-2.0-or-later. Vedi [LICENSE](LICENSE).
+
+Altri plugin: [wordpress.gxware.org](https://wordpress.gxware.org/)
